@@ -44,6 +44,20 @@
       "versioningTemplate": "regex:^kubernetes-versions-(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})(?:-(?<build>\\d+))?$"
     }
   ],
+  "hostRules": [
+    {
+      "description": "PRE-3: aquasecurity has a GitHub IP allow list that answers a tokened request from an address off that list with HTTP 403; read the trivy release anonymously. The version list goes through GraphQL and keeps its token.",
+      "hostType": "github-release-attachments",
+      "matchHost": "https://api.github.com/repos/aquasecurity/trivy/releases/",
+      "token": ""
+    },
+    {
+      "description": "PRE-3: the checksum asset of the same trivy lookup, anonymous for the same reason.",
+      "hostType": "github-release-attachments",
+      "matchHost": "https://github.com/aquasecurity/",
+      "token": ""
+    }
+  ],
   "packageRules": [
     {
       "description": "One labelled pull request per generator or recipe update, never merged automatically and never held by a minimumReleaseAge: ghcr.io reports no release timestamps",
