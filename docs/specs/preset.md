@@ -1,7 +1,7 @@
 # Preset for kadet-hub generators and recipes
 
 Status: Draft
-Code: `default.json` (PRE-1, PRE-2), `inventory/`, `platform/inventory/`, `fetch/`, `platform/fetch/`, `test/expected.json`, `.github/workflows/test.yml`
+Code: `default.json` (PRE-1, PRE-2, PRE-3), `inventory/`, `platform/inventory/`, `fetch/`, `platform/fetch/`, `test/expected.json`, `.github/workflows/test.yml`
 Verified against: main @ 8603833
 
 ## Problem
@@ -58,3 +58,35 @@ own.
 
   - Test: workflow `test`, step "Extract the fixture inventory with the preset" (`fetch/targets/recipes.yml` pins `immich` only and extracts as one dependency; `platform/fetch/targets/recipes.yml` pins `valkey` one directory deeper and extracts as one dependency; the recipe source in `inventory/targets/example.yml` extracts as none)
   - Since: #21
+
+## Release lookups past an IP allow list
+
+A trivy pin in a repository that extends the preset stops moving: the
+aquasecurity organization refuses a request that carries a token from an
+address off its GitHub IP allow list, and Renovate sends its token on every
+github.com request. The preset carries the rules so no consumer repeats
+them.
+
+- PRE-3: The preset MUST carry a `hostRules` entry with an empty `token` for
+  each URL the `github-release-attachments` lookup of `aquasecurity/trivy`
+  reads: the release under
+  `https://api.github.com/repos/aquasecurity/trivy/releases/` and the asset
+  under `https://github.com/aquasecurity/`.
+
+  For a tokened request from an address off that allow list GitHub answers
+  HTTP 403, the lookup throws, Renovate logs `lookupUpdates error` for the
+  file and marks the dependency with skip reason `internal-error`, so no
+  update pull request opens. `kadet-hub/generators` has such a pin,
+  `TRIVY_VERSION` in `.github/workflows/images.yml`, held at v0.76.1. The
+  same URLs answer an anonymous request. An empty `token` adds no
+  `Authorization` header, and a rule matched on both `hostType` and
+  `matchHost` outranks the rule Renovate builds from the platform token, so
+  the lookup for trivy goes anonymous while every other request keeps its
+  token (`lib/util/http/host-rules.ts` in Renovate 45.32.5). The version
+  list comes from the GraphQL API, which is a different request and keeps
+  its token.
+
+  - Test: manual: the next Renovate run in a repository that extends the
+    preset proposes a newer `TRIVY_VERSION` and reports no `lookupUpdates
+    error` for the file it is pinned in
+  - Since: this change
