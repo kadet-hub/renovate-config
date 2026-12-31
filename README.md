@@ -61,6 +61,13 @@ Renovate 42 and later hold every update without a timestamp indefinitely;
 the preset sets `minimumReleaseAgeBehaviour: timestamp-optional` for the
 generator updates, so they still arrive, without a delay.
 
+An organization with a GitHub IP allow list answers a request that carries a
+token from an address off that list with HTTP 403, which stops a trivy pin
+from moving. The preset sends the two requests of a
+`github-release-attachments` lookup of `aquasecurity/trivy` without a token,
+through two `hostRules` entries scoped to that datasource and to
+`aquasecurity`. Every other request keeps your token.
+
 The consumer workflow checks every proposed version against the attested
 index. Renovate reads only the tags, so it can propose a version that was
 yanked after its release; the workflow then fails that pull request. Close
